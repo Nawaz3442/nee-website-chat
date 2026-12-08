@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: nee-website-chat
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - key: DEFAULT_PROVIDER
+        value: gemini
+      - key: DEFAULT_GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: PUBLIC_CHAT_ORIGINS
+        value: https://enigmaticstudios.com,https://www.enigmaticstudios.com
+      - key: GEMINI_API_KEY
+        sync: false

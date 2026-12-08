@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch (_) {}
+  </script>
+  <title>Nee</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a href="#main-workspace" class="skip-link">Skip to main workspace</a>
+
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">N</div>
+      <div class="brand-copy">
+        <span class="brand-name" id="header-bot-name">Nee</span>
+        <span class="brand-sub" id="provider-pill">Checking status…</span>
+      </div>
+    </div>
+
+    <nav class="tab-nav" aria-label="Workspace views" role="tablist">
+      <button type="button" class="tab-btn" role="tab" id="tab-chat" aria-selected="true" aria-controls="panel-chat" data-tab="chat">
+        Chat
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tab-persona" aria-selected="false" aria-controls="panel-persona" data-tab="persona">
+        Persona &amp; Style
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tab-knowledge" aria-selected="false" aria-controls="panel-knowledge" data-tab="knowledge">
+        Knowledge &amp; App API
+      </button>
+    </nav>
+
+    <div class="header-actions">
+      <a href="/bot" target="_blank" rel="noopener" class="btn btn-secondary">Open Nee Chat</a>
+      <button type="button" id="open-settings-btn" class="btn btn-secondary">
+        Settings
+      </button>
+    </div>
+  </header>
+
+  <main id="main-workspace" class="workspace" tabindex="-1">
+    <h1 class="visually-hidden">Nee Personal AI Workspace</h1>
+
+    <!-- TAB 1: CHAT PLAYGROUND -->
+    <section id="panel-chat" class="tab-panel chat-layout" role="tabpanel" aria-labelledby="tab-chat">
+      <aside class="sidebar" aria-label="Conversations">
+        <div class="sidebar-top">
+          <h2>Conversations</h2>
+          <button type="button" id="new-chat-btn" class="btn btn-primary btn-sm">+ New</button>
+        </div>
+        <ul id="conversation-list" class="conv-list"></ul>
+      </aside>
+
+      <div class="chat-stage">
+        <div id="demo-banner" class="banner" hidden>
+          <strong>Demo mode:</strong> For live replies, use Apple Intelligence on a supported Mac or configure Gemini, OpenAI, or Ollama in <code>.env</code>.
+        </div>
+
+        <div id="chat-messages" class="chat-messages" aria-live="polite" aria-label="Chat transcript"></div>
+
+        <form id="chat-form" class="chat-composer" aria-label="Send a message">
+          <label for="chat-input" class="visually-hidden">Message your bot</label>
+          <textarea
+            id="chat-input"
+            name="message"
+            rows="2"
+            placeholder="Message your bot… (Enter to send, Shift+Enter for new line)"
+            enterkeyhint="send"
+            required
+          ></textarea>
+          <div class="composer-actions">
+            <button type="button" id="stop-stream-btn" class="btn btn-secondary" hidden>Stop</button>
+            <button type="submit" id="send-btn" class="btn btn-primary">Send</button>
+          </div>
+        </form>
+      </div>
+
+      <aside class="inspector" aria-label="Retrieved Context Inspector">
+        <h2>Context Used</h2>
+        <p class="muted">Shows which of your style examples and knowledge notes shaped the latest reply.</p>
+        <div id="context-list" class="context-list">
+          <p class="empty-note">Send a message to inspect matching examples and knowledge chunks.</p>
+        </div>
+      </aside>
+    </section>
+
+    <!-- TAB 2: PERSONA & STYLE STUDIO -->
+    <section id="panel-persona" class="tab-panel studio-grid" role="tabpanel" aria-labelledby="tab-persona" hidden>
+      <article class="card">
+        <h2>1. Identity, Tone &amp; Rules</h2>
+        <p class="muted">Define who the bot represents and the exact habits, phrasing, and boundaries it should follow.</p>
+        <form id="persona-form" class="stack-form">
+          <div class="field-row">
+            <div class="field">
+              <label for="persona-name">Bot / Your Name</label>
+              <input id="persona-name" name="name" type="text" required maxlength="100">
+            </div>
+            <div class="field">
+              <label for="persona-role">Role / Tagline</label>
+              <input id="persona-role" name="role" type="text" required maxlength="160">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="persona-avatar">Avatar photo (optional)</label>
+            <div class="avatar-field">
+              <img id="avatar-preview" class="avatar-preview" alt="Current avatar" hidden>
+              <input id="persona-avatar" name="avatar_file" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="avatar-help">
+            </div>
+            <p id="avatar-help" class="muted">Upload a close-up photo (JPEG, PNG, or WebP, up to 5 MB). It will be visible to people who open your chat.</p>
+            <label id="avatar-remove-option" hidden><input name="remove_avatar" type="checkbox"> Use the illustrated face instead</label>
+          </div>
+
+          <div class="field">
+            <label for="persona-bio">Who You Are (Bio &amp; Background)</label>
+            <textarea id="persona-bio" name="bio" rows="3" maxlength="4000"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="persona-tone">How You Talk (Tone, Habits, Formatting)</label>
+            <textarea id="persona-tone" name="tone" rows="3" maxlength="2000" placeholder="e.g., Short punchy replies, warm greeting, avoid corporate jargon, ask one clear follow-up question."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="persona-rules">Rules &amp; Boundaries</label>
+            <textarea id="persona-rules" name="rules" rows="3" maxlength="3000"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="persona-greeting">Opening Greeting</label>
+            <textarea id="persona-greeting" name="greeting" rows="2" maxlength="500"></textarea>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="persona-starters">Starter Question Pills (one per line)</label>
+              <textarea id="persona-starters" name="starter_prompts" rows="3" placeholder="How can I work with you?&#10;Tell me about your journey&#10;Can I get a portfolio review?"></textarea>
+            </div>
+            <div class="field">
+              <label for="persona-accent">Chat Accent Color</label>
+              <input id="persona-accent" name="accent_color" type="color" value="#f59e0b">
+            </div>
+          </div>
+
+          <div class="field-row-3">
+            <div class="field">
+              <label for="persona-provider">Provider</label>
+              <select id="persona-provider" name="provider">
+                <option value="auto">Auto (recommended)</option>
+                <option value="apple">Apple Intelligence (on-device)</option>
+                <option value="gemini">Google Gemini</option>
+                <option value="openai">OpenAI / Ollama</option>
+                <option value="demo">Demo Mode (offline)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="persona-model">Gemini / OpenAI Model (optional)</label>
+              <input id="persona-model" name="model" type="text" placeholder="e.g. gemini-2.5-flash" maxlength="120">
+            </div>
+            <div class="field">
+              <label for="persona-temp">Creativity (<span id="temp-value">0.7</span>)</label>
+              <input id="persona-temp" name="temperature" type="range" min="0" max="1.5" step="0.1" value="0.7">
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Persona</button>
+          </div>
+        </form>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>2. Your Real Chat Examples</h2>
+            <p class="muted">Teach the bot by example: show how you actually reply to real messages.</p>
+          </div>
+          <button type="button" id="open-import-btn" class="btn btn-secondary">Import Transcript</button>
+        </div>
+
+        <form id="example-form" class="stack-form">
+          <div class="field">
+            <label for="ex-user">When someone says…</label>
+            <textarea id="ex-user" name="user_message" rows="2" required placeholder="e.g. Hey, can we push the deadline to Friday?"></textarea>
+          </div>
+          <div class="field">
+            <label for="ex-bot">You reply like this…</label>
+            <textarea id="ex-bot" name="bot_reply" rows="2" required placeholder="e.g. Works for me! Just drop an update on Wednesday so nothing slips."></textarea>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="ex-tag">Category Tag</label>
+              <input id="ex-tag" name="tag" type="text" value="general" maxlength="80">
+            </div>
+            <div class="form-actions align-end">
+              <button type="submit" class="btn btn-primary">+ Add Example</button>
+            </div>
+          </div>
+        </form>
+
+        <ul id="examples-list" class="item-list" aria-label="Saved style examples"></ul>
+      </article>
+    </section>
+
+    <!-- TAB 3: KNOWLEDGE BASE & APP INTEGRATION -->
+    <section id="panel-knowledge" class="tab-panel studio-grid" role="tabpanel" aria-labelledby="tab-knowledge" hidden>
+      <article class="card">
+        <h2>1. Knowledge Base (RAG)</h2>
+        <p class="muted">Add FAQs, personal notes, project specs, or upload <code>.txt</code> / <code>.md</code> / <code>.json</code> / <code>.csv</code> files.</p>
+
+        <form id="knowledge-form" class="stack-form">
+          <div class="field">
+            <label for="kb-title">Note Title</label>
+            <input id="kb-title" name="title" type="text" required placeholder="e.g. Pricing &amp; Availability">
+          </div>
+          <div class="field">
+            <label for="kb-content">Content</label>
+            <textarea id="kb-content" name="content" rows="4" required placeholder="Paste facts, workflows, FAQs, or personal preferences the bot should reference…"></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save to Knowledge Base</button>
+          </div>
+        </form>
+
+        <form id="upload-form" class="upload-box">
+          <label for="kb-file">Or upload a UTF-8 file (.txt, .md, .json, .csv)</label>
+          <div class="upload-row">
+            <input id="kb-file" name="file" type="file" accept=".txt,.md,.json,.csv,text/plain,text/markdown,application/json">
+            <button type="submit" class="btn btn-secondary">Upload File</button>
+          </div>
+        </form>
+
+        <ul id="knowledge-list" class="item-list" aria-label="Knowledge documents"></ul>
+      </article>
+
+      <article class="card">
+        <h2>2. Use in Your App or Website</h2>
+        <p class="muted">Use the REST/SSE API for private integrations. For a public website, use the separate visitor chat service. Never embed an admin key.</p>
+
+        <div class="snippet-block">
+          <div class="snippet-head">
+            <h3>1-Line Website Chat Widget</h3>
+            <button type="button" class="btn btn-secondary btn-sm copy-btn" data-copy-target="snippet-widget">Copy</button>
+          </div>
+          <pre tabindex="0"><code id="snippet-widget"></code></pre>
+        </div>
+
+        <div class="snippet-block">
+          <div class="snippet-head">
+            <h3>App REST API (JavaScript / React Native)</h3>
+            <button type="button" class="btn btn-secondary btn-sm copy-btn" data-copy-target="snippet-js">Copy</button>
+          </div>
+          <pre tabindex="0"><code id="snippet-js"></code></pre>
+        </div>
+
+        <div class="snippet-block">
+          <div class="snippet-head">
+            <h3>cURL / Backend Test</h3>
+            <button type="button" class="btn btn-secondary btn-sm copy-btn" data-copy-target="snippet-curl">Copy</button>
+          </div>
+          <pre tabindex="0"><code id="snippet-curl"></code></pre>
+        </div>
+
+        <p class="muted">Standalone Nee chat: <a href="/bot" target="_blank" rel="noopener">/bot</a> • Interactive API docs: <a href="/docs" target="_blank" rel="noopener">/docs</a></p>
+      </article>
+    </section>
+  </main>
+
+  <!-- IMPORT TRANSCRIPT MODAL -->
+  <dialog id="import-dialog" closedby="any" aria-labelledby="import-title">
+    <div class="dialog-header">
+      <h1 id="import-title">Import Chat Transcript</h1>
+      <button type="button" class="btn btn-secondary btn-sm" data-close-dialog="import-dialog">Close</button>
+    </div>
+    <form id="import-form" class="stack-form">
+      <p class="muted">Paste a WhatsApp export, <code>Speaker: message</code> log, or JSON chat array. We extract every reply from your name automatically.</p>
+      <div class="field-row">
+        <div class="field">
+          <label for="import-owner">Your Exact Name in the Chat</label>
+          <input id="import-owner" name="owner_name" type="text" required placeholder="e.g. Alex">
+        </div>
+        <div class="field">
+          <label for="import-tag">Tag</label>
+          <input id="import-tag" name="tag" type="text" value="whatsapp">
+        </div>
+      </div>
+      <div class="field">
+        <label for="import-text">Chat Transcript</label>
+        <textarea id="import-text" name="transcript" rows="8" required placeholder="[12/03/26, 10:15 AM] Sam: Hey, free to sync?&#10;[12/03/26, 10:16 AM] Alex: Yep! Send the link whenever ready."></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" data-close-dialog="import-dialog">Cancel</button>
+        <button type="submit" class="btn btn-primary" autofocus>Import Examples</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- SETTINGS MODAL -->
+  <dialog id="settings-dialog" closedby="any" aria-labelledby="settings-title">
+    <div class="dialog-header">
+      <h1 id="settings-title">Workspace Settings</h1>
+      <button type="button" class="btn btn-secondary btn-sm" data-close-dialog="settings-dialog">Close</button>
+    </div>
+    <form id="settings-form" class="stack-form">
+      <fieldset class="fieldset">
+        <legend>Appearance</legend>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="theme" value="light dark" checked>
+            <span id="theme-system-label">System</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="theme" value="light">
+            <span>Light</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="theme" value="dark">
+            <span>Dark</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label for="api-key-input">API Key (only needed if <code>BOT_API_KEY</code> is set in <code>.env</code>)</label>
+        <input id="api-key-input" name="api_key" type="password" autocomplete="off" placeholder="Optional X-API-Key stored in this browser">
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" data-close-dialog="settings-dialog">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Settings</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="status-toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/widget.js" data-studio-key="true" defer></script>
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
